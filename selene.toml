@@ -1,0 +1,11 @@
+std = "roblox"
+exclude = [
+	"Packages/**",
+	"ServerPackages/**",
+	"build/**",
+	"src/shared/Assets/**",
+	"scripts/**",
+]
+
+[lints]
+high_cyclomatic_complexity = "warn"
