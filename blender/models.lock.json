@@ -1,8 +1,38 @@
 {
+  "Detectors": {
+    "blend": "520bb628b91e550ee8d7dadb147a919c44090b2a98b66309fdf704bc1a6661b8",
+    "exports": {
+      "assets/models/Detectors.fbx": "796dd62aa90e91e22bf7c1b28be92211c8b488c5a6865b7c67f42a6d506d301a"
+    }
+  },
+  "Shark": {
+    "blend": "0ff2cc1b13ade5a2eae2916e73e2abd106823fe66ed53736c54ca4b4d5cf8e21",
+    "exports": {
+      "assets/models/Shark.fbx": "adc497579172c1d0d8656094a452432202c84a2c983c6f4c87df21bd65362570"
+    }
+  },
+  "Speedboat": {
+    "blend": "6a9c8addf1bede5e8239aa22b519f1f0e9e9999acb6ccc796dc5ff4796825953",
+    "exports": {
+      "assets/models/Speedboat.fbx": "4898f9f871e179f02925a5aa875bd473415e7e8845f2c267769b0da14650899a"
+    }
+  },
   "Toilet": {
     "blend": "25e6c4407c8a5def7733cd40a52f2e5f9bd8c25bcd597c957ceb616ae4f7f7ad",
     "exports": {
       "assets/models/Toilet.fbx": "d73e264a3fc8349cfe7f48066d4777892e348b587e361b77cb4c3b158adecb97"
+    }
+  },
+  "Treasures": {
+    "blend": "8b821a26aabd1378a9a952b255b39fd27d727dba48f057b91e44e4ee767ce1fb",
+    "exports": {
+      "assets/models/Treasures.fbx": "5649412aaa2e8ff936ad5d482897304a7aa4aae4c7542da6d96bffa772feaece"
+    }
+  },
+  "Water": {
+    "blend": "a4036a86356db79ed3dd7d0ea7fc5ce63d8b7b1234560c74f2f0485df11d265c",
+    "exports": {
+      "assets/models/Water.fbx": "c6afed6bc8210b74304fc39ad16ad4936a6cc0bbba9a19e4e207154246cc1f89"
     }
   }
 }

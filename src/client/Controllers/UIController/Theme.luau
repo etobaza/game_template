@@ -12,6 +12,7 @@ local Theme = {
 		Disabled = Color3.fromRGB(78, 82, 94),
 		Positive = Color3.fromRGB(86, 211, 135),
 		Negative = Color3.fromRGB(239, 83, 80),
+		Cold = Color3.fromRGB(70, 150, 255),
 		Backdrop = Color3.new(0, 0, 0),
 		Outline = Color3.new(0, 0, 0),
 	}),

@@ -13,3 +13,4 @@
 *.rbxlx.lock
 .DS_Store
 *.blend[0-9]
+__pycache__/

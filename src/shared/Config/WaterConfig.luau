@@ -1,0 +1,46 @@
+--!strict
+
+return table.freeze({
+	SurfaceY = 0,
+	Waves = table.freeze({
+		table.freeze({ DirX = 1, DirZ = 0, Length = 110, Amplitude = 1.3, Speed = 10 }),
+		table.freeze({ DirX = 0.6, DirZ = 0.8, Length = 64, Amplitude = 0.7, Speed = 7.5 }),
+		table.freeze({ DirX = -0.8, DirZ = 0.6, Length = 37, Amplitude = 0.35, Speed = 5.5 }),
+		table.freeze({ DirX = 0.28, DirZ = -0.96, Length = 21, Amplitude = 0.15, Speed = 4 }),
+	}),
+	Surface = table.freeze({
+		Prefab = "Water",
+		Mesh = "WaterSurface",
+		Tile = "WaterTile",
+		BonePrefix = "Wave",
+		Snap = 40,
+		HorizonRings = 2,
+		FallbackSize = 2000,
+		FadeStart = 220,
+		FadeEnd = 400,
+		FullDetail = 4,
+		NoDetail = 2,
+		UpdateRate = 30,
+		LowQualityRate = 15,
+		LowQualityLevel = 4,
+		MaxUpdateDepth = 140,
+		MaxUpdateHeight = 400,
+	}),
+	Look = table.freeze({
+		Color = Color3.fromRGB(26, 104, 140),
+		Material = Enum.Material.Glass,
+		Transparency = 0.25,
+		Reflectance = 0.05,
+	}),
+	Underwater = table.freeze({
+		ShallowColor = Color3.fromRGB(30, 120, 150),
+		DeepColor = Color3.fromRGB(4, 22, 40),
+		ShallowFogEnd = 240,
+		DeepFogEnd = 80,
+		DeepAt = 300,
+		Tint = Color3.fromRGB(170, 225, 255),
+		DeepBrightness = -0.2,
+		Blur = 3,
+		RefreshRate = 10,
+	}),
+})

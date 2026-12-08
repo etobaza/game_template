@@ -1,5 +1,6 @@
 --!strict
 
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Vide = require(ReplicatedStorage.Packages.Vide)
@@ -8,7 +9,13 @@ local WaitFor = require(ReplicatedStorage.Packages.WaitFor)
 local Theme = require(script.Theme)
 local Types = require(script.Types)
 
-local screens: { [string]: Types.Screen } = {}
+local screens: { [string]: Types.Screen } = {
+	Hud = require(script.Screens.Hud),
+	Shop = require(script.Screens.Shop),
+	Trader = require(script.Screens.Trader),
+	Store = require(script.Screens.Store),
+	Blackout = require(script.Screens.Blackout),
+}
 
 local UIController = { Name = "UIController" }
 local registry: { [string]: any } = {}
@@ -18,6 +25,7 @@ local tweens: { [string]: VideRipple.Tween<number> } = {}
 local playerGui: Instance? = nil
 local pending: any = nil
 local mounting: thread? = nil
+local hotkeys: { string } = {}
 
 local function data(path: { string | number }): () -> any
 	local value: Vide.Source<any> = Vide.source(nil :: any)
@@ -151,7 +159,24 @@ function UIController.IsOpen(_self: any, name: string): boolean
 	return source(name)()
 end
 
+local function bindHotkeys()
+	for name, screen in screens do
+		local keys = screen.Hotkeys
+		if keys then
+			local action = `UIHotkey{name}`
+			ContextActionService:BindAction(action, function(_action: string, state: Enum.UserInputState)
+				if state == Enum.UserInputState.Begin then
+					UIController:Toggle(name)
+				end
+				return Enum.ContextActionResult.Sink
+			end, false, table.unpack(keys))
+			table.insert(hotkeys, action)
+		end
+	end
+end
+
 function UIController.Start(_self: any)
+	bindHotkeys()
 	pending = WaitFor.Child(Players.LocalPlayer, "PlayerGui", 15)
 		:andThen(function(gui: Instance)
 			playerGui = gui
@@ -176,6 +201,10 @@ function UIController.Start(_self: any)
 end
 
 function UIController.Destroy(_self: any)
+	for _, action in hotkeys do
+		ContextActionService:UnbindAction(action)
+	end
+	table.clear(hotkeys)
 	if pending then
 		pending:cancel()
 		pending = nil

@@ -17,6 +17,7 @@ export type Context = {
 export type Screen = {
 	Layer: Layer,
 	StartsOpen: boolean?,
+	Hotkeys: { Enum.KeyCode }?,
 	Insets: Enum.ScreenInsets?,
 	Render: (context: Context) -> GuiObject,
 }

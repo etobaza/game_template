@@ -14,3 +14,15 @@ assert(not PlayerData.Validate({ Cash = 0 / 0 }), "NaN cash is rejected")
 assert(not PlayerData.Validate({ Cash = math.huge }), "infinite cash is rejected")
 assert(not PlayerData.Validate({ Receipts = { [""] = 1 } }), "an empty receipt id is rejected")
 assert(not PlayerData.Validate({ Receipts = { Purchase = -1 } }), "a negative receipt time is rejected")
+
+assert(
+	PlayerData.Validate({ Inventory = { Coin = { Count = 2, Value = 40 } } }),
+	"a well-formed inventory is valid"
+)
+assert(
+	not PlayerData.Validate({ Inventory = { Coin = { Count = -1, Value = 40 } } }),
+	"a negative stack is rejected"
+)
+assert(not PlayerData.Validate({ Upgrades = { AirTank = 1.5 } }), "a fractional level is rejected")
+assert(not PlayerData.Validate({ Detectors = { Radar = 1 } }), "a non-boolean detector is rejected")
+assert(not PlayerData.Validate({ Detector = 5 }), "a non-string detector is rejected")
