@@ -56,21 +56,31 @@ return deepFreeze({
 	},
 	UpgradeOrder = { "AirTank", "SwimSpeed", "UseRange" },
 	PickupTools = {
-		{ Id = "Hands", Name = "Руки", Cost = 0, Range = 6, DigTime = 2.2, DigRadius = 3.5 },
-		{ Id = "Grabber", Name = "Хваталка", Cost = 2000, Range = 11, DigTime = 1.3, DigRadius = 5 },
+		{ Id = "Hands", Name = "Руки", Cost = 0, Range = 6, DigTime = 2.2, DigRadius = 6 },
+		{ Id = "Grabber", Name = "Хваталка", Cost = 2000, Range = 11, DigTime = 1.3, DigRadius = 9 },
 		{
 			Id = "Vacuum",
 			Name = "Вакуумная машина",
 			Cost = 15000,
 			Range = 20,
 			DigTime = 0.6,
-			DigRadius = 8,
+			DigRadius = 14,
 		},
 	},
 	Detectors = {
 		{ Id = "HotCold", Name = "Холодно-горячо", Cost = 0, Range = 80 },
 		{ Id = "Direction", Name = "Указатель", Cost = 3000, Range = 140 },
 		{ Id = "Radar", Name = "Радар", Cost = 20000, Range = 120 },
+	},
+	DetectorStages = {
+		{ Heat = 0, Name = "Ледяно" },
+		{ Heat = 0.2, Name = "Холодно" },
+		{ Heat = 0.35, Name = "Прохладно" },
+		{ Heat = 0.5, Name = "Тепло" },
+		{ Heat = 0.64, Name = "Теплее" },
+		{ Heat = 0.76, Name = "Горячо" },
+		{ Heat = 0.86, Name = "Очень горячо" },
+		{ Heat = 0.93, Name = "Обжигает!" },
 	},
 	Zones = {
 		{

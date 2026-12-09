@@ -1,8 +1,12 @@
 --!strict
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DiveConfig = require(ReplicatedStorage.Config.DiveConfig)
+
 export type Reading = {
 	Kind: string,
 	Heat: number,
+	Stage: number,
 	Angle: number,
 	Vertical: number,
 	Distance: number,
@@ -12,6 +16,16 @@ export type Reading = {
 local Detector = {}
 
 local maxBlips = 24
+
+local function stage(heat: number): number
+	local found = 1
+	for index, entry in DiveConfig.DetectorStages do
+		if heat >= entry.Heat then
+			found = index
+		end
+	end
+	return found
+end
 
 function Detector.Read(
 	kind: string,
@@ -43,9 +57,11 @@ function Detector.Read(
 		angle = math.deg(math.atan2(nearest:Dot(right), nearest:Dot(forward)))
 		vertical = nearest.Y / math.max(nearestDistance, 1)
 	end
+	local heat = if nearest then 1 - nearestDistance / range else 0
 	return {
 		Kind = kind,
-		Heat = if nearest then 1 - nearestDistance / range else 0,
+		Heat = heat,
+		Stage = if nearest then stage(heat) else 0,
 		Angle = angle,
 		Vertical = vertical,
 		Distance = if nearest then nearestDistance else -1,

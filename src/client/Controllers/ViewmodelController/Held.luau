@@ -1,9 +1,10 @@
 --!strict
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DiveConfig = require(ReplicatedStorage.Config.DiveConfig)
 local ViewmodelConfig = require(ReplicatedStorage.Config.ViewmodelConfig)
 
-export type Reading = { Heat: number, Angle: number, Distance: number, Blips: { Vector2 } }
+export type Reading = { Heat: number, Stage: number, Angle: number, Distance: number, Blips: { Vector2 } }
 export type Held = {
 	Kind: string,
 	Model: Model,
@@ -171,7 +172,7 @@ function Held.Update(held: Held, pivot: CFrame, reading: Reading?, now: number, 
 	if not glow then
 		return
 	end
-	local heat = if reading then reading.Heat else 0
+	local heat = if reading then reading.Stage / #DiveConfig.DetectorStages else 0
 	if held.Kind ~= "Radar" then
 		lamp(glow, heat, now)
 	end

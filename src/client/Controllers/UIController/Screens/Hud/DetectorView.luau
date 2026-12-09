@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Vide = require(ReplicatedStorage.Packages.Vide)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Types = require(script.Parent.Parent.Parent.Types)
+local DiveConfig = require(ReplicatedStorage.Config.DiveConfig)
 local Label = require(script.Parent.Parent.Parent.Widgets.Label)
 
 local create = Vide.create
@@ -16,6 +17,7 @@ export type Props = {
 type Reading = {
 	Kind: string,
 	Heat: number,
+	Stage: number,
 	Angle: number,
 	Vertical: number,
 	Distance: number,
@@ -42,10 +44,30 @@ local function caption(text: () -> string): GuiObject
 	})
 end
 
+local stages = DiveConfig.DetectorStages
+local pip = 12
+
 local function hotCold(reading: () -> Reading?): GuiObject
-	local function heat(): number
+	local function stage(): number
 		local current = reading()
-		return if current then current.Heat else 0
+		return if current then current.Stage else 0
+	end
+	local function heat(): number
+		return stage() / #stages
+	end
+	local pips = {}
+	for index = 1, #stages do
+		pips[index] = create("Frame")({
+			Name = `Pip{index}`,
+			LayoutOrder = index,
+			Size = UDim2.fromOffset(pip, pip),
+			BackgroundColor3 = function()
+				return if stage() >= index
+					then Theme.Colors.Cold:Lerp(Theme.Colors.Negative, index / #stages)
+					else Theme.Colors.Surface
+			end,
+			[1] = { round() },
+		})
 	end
 	return create("Frame")({
 		Name = "HotCold",
@@ -55,20 +77,32 @@ local function hotCold(reading: () -> Reading?): GuiObject
 			create("Frame")({
 				Name = "Lamp",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.42),
-				Size = UDim2.fromOffset(72, 72),
+				Position = UDim2.fromScale(0.5, 0.36),
+				Size = UDim2.fromOffset(64, 64),
 				BackgroundColor3 = function()
 					return Theme.Colors.Cold:Lerp(Theme.Colors.Negative, heat())
 				end,
 				[1] = { round() },
 			}),
+			create("Frame")({
+				Name = "Stages",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.68),
+				Size = UDim2.fromOffset(#stages * (pip + 3), pip),
+				BackgroundTransparency = 1,
+				[1] = {
+					create("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 3),
+					}),
+					pips,
+				},
+			}),
 			caption(function()
-				local value = heat()
-				return if value > 0.7
-					then "Горячо"
-					elseif value > 0.35 then "Тепло"
-					elseif value > 0 then "Холодно"
-					else "Пусто"
+				local entry = stages[stage()]
+				return if entry then entry.Name else "Пусто"
 			end),
 		},
 	})
