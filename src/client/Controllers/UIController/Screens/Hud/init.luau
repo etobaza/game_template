@@ -59,7 +59,7 @@ local function actions(context: Types.Context): { any }
 		HoldButton({
 			Name = "Sprint",
 			Text = function()
-				return `Рывок {math.floor(swim:GetStamina() * 100)}%`
+				return `Sprint {math.floor(swim:GetStamina() * 100)}%`
 			end,
 			LayoutOrder = 1,
 			Held = function(held: boolean)
@@ -68,7 +68,7 @@ local function actions(context: Types.Context): { any }
 		}),
 		HoldButton({
 			Name = "Descend",
-			Text = "Вниз",
+			Text = "Down",
 			LayoutOrder = 2,
 			Held = function(held: boolean)
 				swim:SetDescend(held)
@@ -76,7 +76,7 @@ local function actions(context: Types.Context): { any }
 		}),
 		HoldButton({
 			Name = "Dig",
-			Text = "Копать",
+			Text = "Dig",
 			LayoutOrder = 3,
 			Active = function()
 				return dive:CanDig()
@@ -120,7 +120,7 @@ local Hud: Types.Screen = {
 						Name = "Bag",
 						Text = function()
 							local current = dive:GetBag()
-							return `Сумка: {current.Count} · ${current.Value}`
+							return `Bag: {current.Count} · ${current.Value}`
 						end,
 						Size = UDim2.fromOffset(220, 0),
 						Outlined = true,
@@ -132,7 +132,7 @@ local Hud: Types.Screen = {
 					AirGauge({ Context = context, LayoutOrder = 1 }),
 					Label({
 						Name = "SharkAlert",
-						Text = "Акула рядом!",
+						Text = "Shark nearby!",
 						Size = UDim2.fromOffset(320, 0),
 						XAlignment = Enum.TextXAlignment.Center,
 						TextSize = Theme.TextSize.Title,
@@ -153,7 +153,7 @@ local Hud: Types.Screen = {
 					list(Enum.HorizontalAlignment.Center),
 					Meter({
 						Name = "SharkFight",
-						Text = "Отбивайся! Жми ЛКМ",
+						Text = "Fight back! Click fast",
 						Fraction = function()
 							local fight = dive:GetFight()
 							return if fight then fight.Progress else 0
@@ -171,7 +171,7 @@ local Hud: Types.Screen = {
 					}),
 					Meter({
 						Name = "DigProgress",
-						Text = "Копаю…",
+						Text = "Digging…",
 						Fraction = function()
 							return dive:GetDigProgress()
 						end,
@@ -205,7 +205,7 @@ local Hud: Types.Screen = {
 					list(Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Bottom),
 					Button({
 						Name = "Store",
-						Text = "Магазин ★",
+						Text = "Store ★",
 						Style = "Secondary",
 						Size = UDim2.fromOffset(Theme.ButtonSize.X * 0.8, Theme.ButtonSize.Y),
 						Activated = function()

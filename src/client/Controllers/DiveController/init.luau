@@ -118,9 +118,9 @@ local function finishDig(spot: Vector3)
 		digBusy = false
 		if value and value > 0 then
 			Effects.Play("Reveal")
-			DiveController:Toast(`Нашёл! +${value}`)
+			DiveController:Toast(`Found it! +${value}`)
 		else
-			DiveController:Toast("Пусто")
+			DiveController:Toast("Nothing")
 		end
 	end)
 end
@@ -227,7 +227,7 @@ local function onFight(state: number, progress: number, ends: number)
 	end
 	fight(nil)
 	if state == SharkFight.State.Repelled then
-		DiveController:Toast("Акула отступила!")
+		DiveController:Toast("The shark backed off!")
 	end
 end
 
@@ -262,14 +262,14 @@ local function listen()
 	table.insert(
 		connections,
 		Packets.Secured.OnClientEvent:Connect(function(count: number, value: number)
-			DiveController:Toast(`Добыча сохранена: {count} шт. · ${value}`)
+			DiveController:Toast(`Loot secured: {count} items · ${value}`)
 		end)
 	)
 	table.insert(
 		connections,
 		Packets.SharkHit.OnClientEvent:Connect(function(direction: Vector3)
 			controllers.SwimController:Push(direction)
-			DiveController:Toast("Акула! Минус воздух и часть добычи")
+			DiveController:Toast("Shark bite! Lost air and some loot")
 		end)
 	)
 	table.insert(connections, Packets.SharkFight.OnClientEvent:Connect(onFight))

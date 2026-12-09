@@ -102,7 +102,7 @@ local function hotCold(reading: () -> Reading?): GuiObject
 			}),
 			caption(function()
 				local entry = stages[stage()]
-				return if entry then entry.Name else "Пусто"
+				return if entry then entry.Name else "Nothing"
 			end),
 		},
 	})
@@ -136,13 +136,13 @@ local function direction(reading: () -> Reading?): GuiObject
 			caption(function()
 				local current = reading()
 				if not current or current.Distance < 0 then
-					return "Пусто"
+					return "Nothing"
 				end
 				local hint = if current.Vertical > 0.4
 					then " ↑"
 					elseif current.Vertical < -0.4 then " ↓"
 					else ""
-				return `{math.floor(current.Distance)} м{hint}`
+				return `{math.floor(current.Distance)} m{hint}`
 			end),
 		},
 	})

@@ -27,7 +27,7 @@ export type Map = {
 
 local Items: { [string]: Item } = {
 	Shard = {
-		Name = "Черепок",
+		Name = "Pottery shard",
 		Value = 8,
 		Shape = "Block",
 		Material = "Slate",
@@ -35,7 +35,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.2, 0.4, 1 },
 	},
 	Mosaic = {
-		Name = "Мозаика",
+		Name = "Mosaic",
 		Value = 14,
 		Shape = "Block",
 		Material = "Marble",
@@ -43,7 +43,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.4, 0.3, 1.4 },
 	},
 	BronzeCoin = {
-		Name = "Бронзовая монета",
+		Name = "Bronze coin",
 		Value = 18,
 		Shape = "Cylinder",
 		Material = "Metal",
@@ -51,7 +51,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.25, 1, 1 },
 	},
 	Amphora = {
-		Name = "Амфора",
+		Name = "Amphora",
 		Value = 45,
 		Shape = "Ball",
 		Material = "Slate",
@@ -59,7 +59,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.6, 1.6, 1.6 },
 	},
 	Tablet = {
-		Name = "Каменная табличка",
+		Name = "Stone tablet",
 		Value = 60,
 		Shape = "Block",
 		Material = "Marble",
@@ -67,7 +67,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.6, 0.4, 2 },
 	},
 	SilverCoin = {
-		Name = "Серебряная монета",
+		Name = "Silver coin",
 		Value = 70,
 		Shape = "Cylinder",
 		Material = "Metal",
@@ -75,7 +75,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.25, 1.1, 1.1 },
 	},
 	Statuette = {
-		Name = "Статуэтка",
+		Name = "Statuette",
 		Value = 180,
 		Shape = "Block",
 		Material = "Marble",
@@ -83,7 +83,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.8, 2, 0.8 },
 	},
 	Crown = {
-		Name = "Корона",
+		Name = "Crown",
 		Value = 260,
 		Shape = "Cylinder",
 		Material = "Foil",
@@ -91,7 +91,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.8, 1.6, 1.6 },
 	},
 	Orb = {
-		Name = "Сфера атлантов",
+		Name = "Atlantean orb",
 		Value = 340,
 		Shape = "Ball",
 		Material = "Neon",
@@ -99,7 +99,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.3, 1.3, 1.3 },
 	},
 	Nail = {
-		Name = "Корабельный гвоздь",
+		Name = "Ship nail",
 		Value = 8,
 		Shape = "Block",
 		Material = "CorrodedMetal",
@@ -107,7 +107,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.3, 1.4, 0.3 },
 	},
 	Bottle = {
-		Name = "Бутылка",
+		Name = "Bottle",
 		Value = 15,
 		Shape = "Cylinder",
 		Material = "Glass",
@@ -115,7 +115,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.4, 0.6, 0.6 },
 	},
 	CopperCoin = {
-		Name = "Медная монета",
+		Name = "Copper coin",
 		Value = 20,
 		Shape = "Cylinder",
 		Material = "Metal",
@@ -123,7 +123,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.25, 1, 1 },
 	},
 	Compass = {
-		Name = "Компас",
+		Name = "Compass",
 		Value = 50,
 		Shape = "Cylinder",
 		Material = "Metal",
@@ -131,7 +131,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.4, 1.4, 1.4 },
 	},
 	Doubloon = {
-		Name = "Дублон",
+		Name = "Doubloon",
 		Value = 75,
 		Shape = "Cylinder",
 		Material = "Foil",
@@ -139,7 +139,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.25, 1.1, 1.1 },
 	},
 	Astrolabe = {
-		Name = "Астролябия",
+		Name = "Astrolabe",
 		Value = 90,
 		Shape = "Cylinder",
 		Material = "Metal",
@@ -147,7 +147,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.3, 1.8, 1.8 },
 	},
 	Chest = {
-		Name = "Сундук",
+		Name = "Chest",
 		Value = 240,
 		Shape = "Block",
 		Material = "Wood",
@@ -155,7 +155,7 @@ local Items: { [string]: Item } = {
 		Size = { 2.4, 1.6, 1.6 },
 	},
 	Goblet = {
-		Name = "Золотой кубок",
+		Name = "Golden goblet",
 		Value = 200,
 		Shape = "Cylinder",
 		Material = "Foil",
@@ -163,7 +163,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.4, 0.8, 0.8 },
 	},
 	Emerald = {
-		Name = "Изумруд",
+		Name = "Emerald",
 		Value = 320,
 		Shape = "Ball",
 		Material = "Glass",
@@ -171,7 +171,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.9, 0.9, 0.9 },
 	},
 	Spoon = {
-		Name = "Ложка",
+		Name = "Spoon",
 		Value = 9,
 		Shape = "Block",
 		Material = "Metal",
@@ -179,7 +179,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.3, 0.15, 1.4 },
 	},
 	Button = {
-		Name = "Латунная пуговица",
+		Name = "Brass button",
 		Value = 14,
 		Shape = "Cylinder",
 		Material = "Metal",
@@ -187,7 +187,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.2, 0.7, 0.7 },
 	},
 	Lantern = {
-		Name = "Фонарь",
+		Name = "Lantern",
 		Value = 22,
 		Shape = "Block",
 		Material = "CorrodedMetal",
@@ -195,7 +195,7 @@ local Items: { [string]: Item } = {
 		Size = { 1, 1.6, 1 },
 	},
 	PocketWatch = {
-		Name = "Карманные часы",
+		Name = "Pocket watch",
 		Value = 55,
 		Shape = "Cylinder",
 		Material = "Metal",
@@ -203,7 +203,7 @@ local Items: { [string]: Item } = {
 		Size = { 0.3, 1.1, 1.1 },
 	},
 	Telegraph = {
-		Name = "Телеграф",
+		Name = "Telegraph",
 		Value = 70,
 		Shape = "Block",
 		Material = "Metal",
@@ -211,7 +211,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.4, 1, 1 },
 	},
 	Binoculars = {
-		Name = "Бинокль",
+		Name = "Binoculars",
 		Value = 60,
 		Shape = "Block",
 		Material = "Metal",
@@ -219,7 +219,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.2, 0.6, 1 },
 	},
 	Safe = {
-		Name = "Сейф",
+		Name = "Safe",
 		Value = 230,
 		Shape = "Block",
 		Material = "DiamondPlate",
@@ -227,7 +227,7 @@ local Items: { [string]: Item } = {
 		Size = { 2, 2, 2 },
 	},
 	GoldBar = {
-		Name = "Слиток золота",
+		Name = "Gold bar",
 		Value = 280,
 		Shape = "Block",
 		Material = "Foil",
@@ -235,7 +235,7 @@ local Items: { [string]: Item } = {
 		Size = { 1.6, 0.5, 0.8 },
 	},
 	Gramophone = {
-		Name = "Граммофон",
+		Name = "Gramophone",
 		Value = 190,
 		Shape = "Block",
 		Material = "Wood",
@@ -246,8 +246,8 @@ local Items: { [string]: Item } = {
 
 local Maps: { [string]: Map } = {
 	Ruins = {
-		Name = "Затопленные руины",
-		Trader = "Хранитель древностей",
+		Name = "Sunken ruins",
+		Trader = "Antiquities keeper",
 		Pools = {
 			Shallow = { "Shard", "Mosaic", "BronzeCoin" },
 			Middle = { "Amphora", "Tablet", "SilverCoin" },
@@ -255,8 +255,8 @@ local Maps: { [string]: Map } = {
 		},
 	},
 	Galleons = {
-		Name = "Галеоны XVI–XVII веков",
-		Trader = "Старый боцман",
+		Name = "16th–17th century galleons",
+		Trader = "Old boatswain",
 		Pools = {
 			Shallow = { "Nail", "Bottle", "CopperCoin" },
 			Middle = { "Compass", "Doubloon", "Astrolabe" },
@@ -264,8 +264,8 @@ local Maps: { [string]: Map } = {
 		},
 	},
 	Steamships = {
-		Name = "Суда XIX–XX веков",
-		Trader = "Скупщик с пристани",
+		Name = "19th–20th century ships",
+		Trader = "Dockside buyer",
 		Pools = {
 			Shallow = { "Spoon", "Button", "Lantern" },
 			Middle = { "PocketWatch", "Telegraph", "Binoculars" },

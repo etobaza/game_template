@@ -14,17 +14,13 @@ local ScrollList = require(script.Parent.Parent.Widgets.ScrollList)
 
 local upgradeDetails: { [string]: (level: number) -> string } = {
 	AirTank = function(level)
-		return `{Progression.MaxAir(DiveConfig.Air.Base, DiveConfig.Air.PerLevel, level)} с воздуха`
+		return `{Progression.MaxAir(DiveConfig.Air.Base, DiveConfig.Air.PerLevel, level)}s of air`
 	end,
 	SwimSpeed = function(level)
-		return `Скорость {Progression.SwimSpeed(
-			DiveConfig.Swim.BaseSpeed,
-			DiveConfig.Swim.PerLevel,
-			level
-		)}`
+		return `Speed {Progression.SwimSpeed(DiveConfig.Swim.BaseSpeed, DiveConfig.Swim.PerLevel, level)}`
 	end,
 	UseRange = function(level)
-		return `+{level * DiveConfig.UseRangePerLevel} к дальности`
+		return `+{level * DiveConfig.UseRangePerLevel} reach`
 	end,
 }
 
@@ -71,7 +67,7 @@ local Shop: Types.Screen = {
 			return if type(current) == "number" then current else 1
 		end
 
-		local rows: { any } = { heading("Улучшения", 0) }
+		local rows: { any } = { heading("Upgrades", 0) }
 		for index, id in DiveConfig.UpgradeOrder do
 			local upgrade = (DiveConfig.Upgrades :: any)[id]
 			local function cost(): number?
@@ -89,7 +85,7 @@ local Shop: Types.Screen = {
 					end,
 					Action = function()
 						local price = cost()
-						return if price then `${price}` else "Макс."
+						return if price then `${price}` else "Max"
 					end,
 					Disabled = function()
 						return not afford(cost())
@@ -104,17 +100,17 @@ local Shop: Types.Screen = {
 			)
 		end
 
-		table.insert(rows, heading("Инструмент подбора", 10))
+		table.insert(rows, heading("Digging tools", 10))
 		for index, tool in DiveConfig.PickupTools do
 			table.insert(
 				rows,
 				Row({
 					Name = tool.Id,
 					Title = tool.Name,
-					Detail = `Дальность {tool.Range} · копает {tool.DigTime} с`,
+					Detail = `Reach {tool.Range} · digs in {tool.DigTime}s`,
 					Action = function()
 						local current = currentTier()
-						return if index <= current then "Есть" else `${tool.Cost}`
+						return if index <= current then "Owned" else `${tool.Cost}`
 					end,
 					Disabled = function()
 						return index ~= currentTier() + 1 or not afford(tool.Cost)
@@ -129,7 +125,7 @@ local Shop: Types.Screen = {
 			)
 		end
 
-		table.insert(rows, heading("Металлоискатели", 20))
+		table.insert(rows, heading("Metal detectors", 20))
 		local function ownsDetector(id: string): boolean
 			local current = owned()
 			return type(current) == "table" and current[id] == true
@@ -144,12 +140,12 @@ local Shop: Types.Screen = {
 				Row({
 					Name = detector.Id,
 					Title = detector.Name,
-					Detail = `Радиус {detector.Range}`,
+					Detail = `Range {detector.Range}`,
 					Action = function()
 						if equipped() == detector.Id then
-							return "Выбран"
+							return "Equipped"
 						end
-						return if has() then "Выбрать" else `${detector.Cost}`
+						return if has() then "Equip" else `${detector.Cost}`
 					end,
 					Disabled = function()
 						if equipped() == detector.Id or busy() then
@@ -178,9 +174,7 @@ local Shop: Types.Screen = {
 			Context = context,
 			Title = function()
 				local current = cash()
-				return if type(current) == "number"
-					then `Снаряжение · ${current}`
-					else "Снаряжение"
+				return if type(current) == "number" then `Gear · ${current}` else "Gear"
 			end,
 			Size = Vector2.new(720, 400),
 			Children = { ScrollList({ Name = "Items", Children = rows }) },

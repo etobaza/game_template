@@ -73,7 +73,7 @@ local function AirGauge(props: Props): GuiObject
 					Label({
 						Name = "Seconds",
 						Text = function()
-							return `Воздух {math.ceil(dive:GetAir())} с`
+							return `Air {math.ceil(dive:GetAir())}s`
 						end,
 						Size = UDim2.fromScale(1, 1),
 						AutomaticSize = Enum.AutomaticSize.None,
@@ -86,7 +86,7 @@ local function AirGauge(props: Props): GuiObject
 			Label({
 				Name = "Depth",
 				Text = function()
-					return `Глубина {math.floor(dive:GetDepth())} м`
+					return `Depth {math.floor(dive:GetDepth())} m`
 				end,
 				XAlignment = Enum.TextXAlignment.Center,
 				Outlined = true,

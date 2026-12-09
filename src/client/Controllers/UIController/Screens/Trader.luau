@@ -46,7 +46,7 @@ local Trader: Types.Screen = {
 
 		return Modal({
 			Context = context,
-			Title = if map then map.Trader else "Торговец",
+			Title = if map then map.Trader else "Trader",
 			Size = Vector2.new(640, 400),
 			Children = {
 				ScrollList({
@@ -71,7 +71,7 @@ local Trader: Types.Screen = {
 						end),
 						Label({
 							Name = "Empty",
-							Text = "Пока нечего продать",
+							Text = "Nothing to sell yet",
 							Color = Theme.Colors.TextMuted,
 							Visible = function()
 								return #entries() == 0
@@ -89,7 +89,7 @@ local Trader: Types.Screen = {
 						Label({
 							Name = "Total",
 							Text = function()
-								return `Итого: ${total()}`
+								return `Total: ${total()}`
 							end,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.fromScale(0, 0.5),
@@ -100,7 +100,7 @@ local Trader: Types.Screen = {
 						}),
 						Button({
 							Name = "SellAll",
-							Text = "Продать всё",
+							Text = "Sell all",
 							AnchorPoint = Vector2.new(1, 0),
 							Position = UDim2.fromScale(1, 0),
 							Disabled = function()
@@ -112,9 +112,7 @@ local Trader: Types.Screen = {
 									local earned = Packets.SellLoot:Fire()
 									busy(false)
 									if earned and earned > 0 then
-										context.Controllers.DiveController:Toast(
-											`Продано на ${earned}`
-										)
+										context.Controllers.DiveController:Toast(`Sold for ${earned}`)
 									end
 								end)
 							end,

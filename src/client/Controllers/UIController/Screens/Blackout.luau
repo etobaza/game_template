@@ -24,7 +24,7 @@ local Blackout: Types.Screen = {
 				}),
 				Label({
 					Name = "Message",
-					Text = "Воздух закончился. Половина добычи потеряна",
+					Text = "Out of air. Half of your loot is lost",
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromScale(0.5, 0.5),
 					Size = UDim2.fromScale(0.8, 0),

@@ -51,7 +51,7 @@ local function passRow(key: string, order: number): GuiObject
 		Name = key,
 		Title = pass.Name,
 		Action = function()
-			return if owned() then "Куплено" elseif pass.Id == 0 then "Скоро" else "Купить"
+			return if owned() then "Owned" elseif pass.Id == 0 then "Soon" else "Buy"
 		end,
 		Disabled = function()
 			return owned() or pass.Id == 0
@@ -76,15 +76,12 @@ local function cosmeticRow(context: Types.Context, id: string, order: number): G
 	return Row({
 		Name = id,
 		Title = cosmetic.Name,
-		Detail = "Цвет снаряжения",
+		Detail = "Gear colour",
 		Action = function()
 			if equipped() == id then
-				return "Надето"
+				return "Worn"
 			end
-			return if owned()
-				then "Надеть"
-				elseif pass and pass.Id ~= 0 then "Купить"
-				else "Скоро"
+			return if owned() then "Wear" elseif pass and pass.Id ~= 0 then "Buy" else "Soon"
 		end,
 		Disabled = function()
 			return equipped() == id or (not owned() and (pass == nil or pass.Id == 0))
@@ -106,17 +103,17 @@ local Store: Types.Screen = {
 	Layer = "Modal",
 	Hotkeys = { Enum.KeyCode.B },
 	Render = function(context: Types.Context): GuiObject
-		local rows: { any } = { heading("Возможности", 0) }
+		local rows: { any } = { heading("Perks", 0) }
 		for index, key in PassConfig.PassOrder do
 			table.insert(rows, passRow(key, index))
 		end
-		table.insert(rows, heading("Косметика", 10))
+		table.insert(rows, heading("Cosmetics", 10))
 		for index, id in PassConfig.CosmeticOrder do
 			table.insert(rows, cosmeticRow(context, id, 10 + index))
 		end
 		return Modal({
 			Context = context,
-			Title = "Магазин",
+			Title = "Store",
 			Size = Vector2.new(640, 400),
 			Children = { ScrollList({ Name = "Items", Children = rows }) },
 		})
