@@ -129,5 +129,17 @@ return deepFreeze({
 		Tolerance = 0.25,
 		SurfaceReach = 4,
 		BuryDepth = 1.5,
+		Seep = {
+			Rate = 6,
+			Opacity = 0.3,
+			Size = { 0.35, 1.2 },
+			Lifetime = { 1.6, 2.6 },
+			Speed = { 1.5, 3 },
+			Spread = 18,
+			GrainRate = 10,
+			GrainSize = 0.12,
+			GrainLifetime = { 1, 1.8 },
+			GrainSpeed = { 2.5, 4.5 },
+		},
 	},
 })

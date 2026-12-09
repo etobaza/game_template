@@ -12,6 +12,7 @@ local SharkFight = require(ReplicatedStorage.Rules.SharkFight)
 local Detector = require(script.Detector)
 local Effects = require(script.Effects)
 local Reveal = require(script.Reveal)
+local Seep = require(script.Seep)
 
 type Snapshot = { Air: number, MaxAir: number, Rate: number, At: number }
 type Toast = { Text: string, Id: number }
@@ -285,6 +286,12 @@ function DiveController.Start(_self: any)
 	bind()
 	task.spawn(function()
 		local connection = Reveal.Start()
+		if connection then
+			table.insert(connections, connection)
+		end
+	end)
+	task.spawn(function()
+		local connection = Seep.Start()
 		if connection then
 			table.insert(connections, connection)
 		end
