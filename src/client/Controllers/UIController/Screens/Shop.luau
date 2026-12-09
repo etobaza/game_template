@@ -111,7 +111,7 @@ local Shop: Types.Screen = {
 				Row({
 					Name = tool.Id,
 					Title = tool.Name,
-					Detail = `Дальность {tool.Range} · {tool.Cooldown} с`,
+					Detail = `Дальность {tool.Range} · копает {tool.DigTime} с`,
 					Action = function()
 						local current = currentTier()
 						return if index <= current then "Есть" else `${tool.Cost}`

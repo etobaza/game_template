@@ -24,4 +24,4 @@
 
 ## Known limitations
 
-- Cosmetics only recolour the scuba tank; detectors and pickup tools have no models yet.
+- Cosmetics only recolour the scuba tank; pickup tools have no models yet.

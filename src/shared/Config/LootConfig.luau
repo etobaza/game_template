@@ -282,6 +282,5 @@ return deepFreeze({
 		RefillSeconds = 2,
 		PerRefill = 12,
 		Attempts = 30,
-		BuryFraction = 0.35,
 	},
 })

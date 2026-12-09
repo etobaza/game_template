@@ -17,7 +17,7 @@ type State = {
 	Depth: number,
 	Underwater: boolean,
 	Bag: { Bag.Item },
-	LastPickup: number,
+	LastDig: number,
 	SyncedAt: number,
 }
 
@@ -25,7 +25,7 @@ local DiveService = { Name = "DiveService" }
 local services: { [string]: any } = {}
 local states: { [Player]: State } = {}
 local connections: { RBXScriptConnection } = {}
-local pickupLimit = RateLimit.new(12, 1)
+local digLimit = RateLimit.new(6, 1)
 local tickSeconds = 0.2
 local syncSeconds = 3
 local elapsed = 0
@@ -62,7 +62,7 @@ local function stateOf(player: Player): State?
 		Depth = 0,
 		Underwater = false,
 		Bag = {},
-		LastPickup = 0,
+		LastDig = 0,
 		SyncedAt = 0,
 	}
 	states[player] = created
@@ -133,27 +133,38 @@ local function step(player: Player, state: State, dt: number)
 	end
 end
 
-local function pickup(player: Player, uid: number): number
-	if not pickupLimit:Allow(player) then
+local function finite(vector: Vector3): boolean
+	return vector.X == vector.X and vector.Y == vector.Y and vector.Z == vector.Z and vector.Magnitude < 1e6
+end
+
+local function dig(player: Player, spot: Vector3): number
+	if not digLimit:Allow(player) then
 		return 0
 	end
 	local state = stateOf(player)
 	local data = services.DataService:GetData(player)
 	local root = rootOf(player)
-	if not state or not data or not root or type(uid) ~= "number" then
+	if not state or not data or not root or typeof(spot) ~= "Vector3" or not finite(spot) then
 		return 0
 	end
 	local tool = DiveConfig.PickupTools[data.PickupTier] or DiveConfig.PickupTools[1]
 	local now = os.clock()
-	if now - state.LastPickup < tool.Cooldown * 0.8 then
+	if now - state.LastDig < tool.DigTime * (1 - DiveConfig.Dig.Tolerance) then
 		return 0
 	end
 	local range = Progression.UseRange(tool, DiveConfig.UseRangePerLevel, data.Upgrades.UseRange)
-	local itemId, value = services.LootService:Take(uid, root.Position, range + DiveConfig.UseRangeTolerance)
+	if (spot - root.Position).Magnitude > range + DiveConfig.UseRangeTolerance then
+		return 0
+	end
+	local sand = services.LootService:SandBelow(spot, DiveConfig.Dig.SurfaceReach)
+	if not sand then
+		return 0
+	end
+	state.LastDig = now
+	local itemId, value = services.LootService:Dig(player, sand, tool.DigRadius)
 	if not itemId then
 		return 0
 	end
-	state.LastPickup = now
 	table.insert(state.Bag, { Id = itemId, Value = value })
 	sendBag(player, state)
 	return value
@@ -164,7 +175,7 @@ function DiveService.Init(_self: any, registry: { [string]: any })
 end
 
 function DiveService.Start(_self: any)
-	Packets.Pickup.OnServerInvoke = pickup
+	Packets.Dig.OnServerInvoke = dig
 	table.insert(
 		connections,
 		RunService.Heartbeat:Connect(function(dt: number)
@@ -186,7 +197,7 @@ function DiveService.Start(_self: any)
 		connections,
 		Players.PlayerRemoving:Connect(function(player: Player)
 			states[player] = nil
-			pickupLimit:Remove(player)
+			digLimit:Remove(player)
 		end)
 	)
 end
@@ -217,7 +228,7 @@ function DiveService.SharkHit(_self: any, player: Player, from: Vector3)
 end
 
 function DiveService.Destroy(_self: any)
-	Packets.Pickup.OnServerInvoke = nil
+	Packets.Dig.OnServerInvoke = nil
 	for _, connection in connections do
 		connection:Disconnect()
 	end

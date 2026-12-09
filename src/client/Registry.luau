@@ -11,6 +11,7 @@ local controllers: { Lifecycle.System } = {
 	require(script.Parent.Controllers.SwimController),
 	require(script.Parent.Controllers.DiveController),
 	require(script.Parent.Controllers.ViewmodelController),
+	require(script.Parent.Controllers.MarineController),
 	require(script.Parent.Controllers.UIController),
 	require(script.Parent.Controllers.ComponentController),
 }

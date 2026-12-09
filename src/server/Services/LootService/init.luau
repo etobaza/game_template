@@ -1,5 +1,6 @@
 --!strict
 
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DiveConfig = require(ReplicatedStorage.Config.DiveConfig)
 local GameConfig = require(ReplicatedStorage.Config.GameConfig)
@@ -11,7 +12,8 @@ type Treasure = {
 	ItemId: string,
 	Value: number,
 	Zone: string,
-	Instance: PVInstance,
+	Position: Vector3,
+	Marker: BasePart,
 }
 
 local LootService = { Name = "LootService" }
@@ -19,42 +21,29 @@ local treasures: { [number]: Treasure } = {}
 local counts: { [string]: number } = {}
 local nextUid = 0
 local folder: Folder? = nil
+local revealed: Folder? = nil
 local refill: thread? = nil
 local random = Random.new()
-local warnedMap = false
+local revealSeconds = 1.6
 
-local function mapParams(): RaycastParams?
-	local map = workspace:FindFirstChild("Map")
-	if not map then
-		if not warnedMap then
-			warnedMap = true
-			warn("[LootService] Workspace.Map is missing; no treasure spawns")
-		end
-		return nil
-	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { map }
-	return params
-end
-
-local function spawnOne(params: RaycastParams, pools: { [string]: { string } }): boolean
+local function spawnOne(pools: { [string]: { string } }): boolean
 	for _ = 1, LootConfig.Spawn.Attempts do
-		local spot = Placement.Find(params, random)
+		local spot = Placement.Find(random)
 		local pool = spot and pools[spot.Zone]
 		local wanted = spot and (LootConfig.Spawn.Counts :: any)[spot.Zone] or 0
 		if spot and pool and #pool > 0 and (counts[spot.Zone] or 0) < wanted then
 			local itemId = pool[random:NextInteger(1, #pool)]
 			local item = LootConfig.Items[itemId]
-			local instance = Placement.Build(itemId, spot, random)
+			local marker = Placement.Marker(spot.Position)
 			nextUid += 1
-			instance:SetAttribute("Uid", nextUid)
-			instance.Parent = folder
+			marker:SetAttribute("Uid", nextUid)
+			marker.Parent = folder
 			treasures[nextUid] = {
 				ItemId = itemId,
 				Value = Progression.ItemValue(item.Value, spot.Depth, DiveConfig.ValuePerDepth),
 				Zone = spot.Zone,
-				Instance = instance,
+				Position = spot.Position,
+				Marker = marker,
 			}
 			counts[spot.Zone] = (counts[spot.Zone] or 0) + 1
 			return true
@@ -78,15 +67,18 @@ local function fill()
 		return
 	end
 	while true do
-		local params = mapParams()
-		if params then
-			local budget = math.min(missing(), LootConfig.Spawn.PerRefill)
-			for _ = 1, budget do
-				spawnOne(params, map.Pools)
-			end
+		for _ = 1, math.min(missing(), LootConfig.Spawn.PerRefill) do
+			spawnOne(map.Pools)
 		end
 		task.wait(LootConfig.Spawn.RefillSeconds)
 	end
+end
+
+local function reveal(treasure: Treasure, player: Player)
+	local instance = Placement.Build(treasure.ItemId, treasure.Position, random)
+	instance:SetAttribute("Collector", player.UserId)
+	instance.Parent = revealed
+	Debris:AddItem(instance, revealSeconds)
 end
 
 function LootService.Init(_self: any, _services: { [string]: any }) end
@@ -96,18 +88,33 @@ function LootService.Start(_self: any)
 	treasuresFolder.Name = "Treasures"
 	treasuresFolder.Parent = workspace
 	folder = treasuresFolder
+	local revealedFolder = Instance.new("Folder")
+	revealedFolder.Name = "Revealed"
+	revealedFolder.Parent = workspace
+	revealed = revealedFolder
 	refill = task.spawn(fill)
 end
 
-function LootService.Take(_self: any, uid: number, position: Vector3, range: number): (string?, number)
-	local treasure = treasures[uid]
-	if not treasure or (treasure.Instance:GetPivot().Position - position).Magnitude > range then
+function LootService.SandBelow(_self: any, position: Vector3, reach: number): Vector3?
+	return Placement.SandBelow(position, reach)
+end
+
+function LootService.Dig(_self: any, player: Player, spot: Vector3, radius: number): (string?, number)
+	local best, bestUid, bestDistance = nil, nil, radius
+	for uid, treasure in treasures do
+		local distance = (treasure.Position - spot).Magnitude
+		if distance <= bestDistance then
+			best, bestUid, bestDistance = treasure, uid, distance
+		end
+	end
+	if not best or not bestUid then
 		return nil, 0
 	end
-	treasures[uid] = nil
-	counts[treasure.Zone] -= 1
-	treasure.Instance:Destroy()
-	return treasure.ItemId, treasure.Value
+	treasures[bestUid] = nil
+	counts[best.Zone] -= 1
+	best.Marker:Destroy()
+	reveal(best, player)
+	return best.ItemId, best.Value
 end
 
 function LootService.Destroy(_self: any)
@@ -117,8 +124,11 @@ function LootService.Destroy(_self: any)
 	end
 	if folder then
 		folder:Destroy()
-		folder = nil
 	end
+	if revealed then
+		revealed:Destroy()
+	end
+	folder, revealed = nil, nil
 	table.clear(treasures)
 	table.clear(counts)
 end

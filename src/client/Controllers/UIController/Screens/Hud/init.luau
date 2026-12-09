@@ -9,6 +9,7 @@ local Label = require(script.Parent.Parent.Widgets.Label)
 local AirGauge = require(script.AirGauge)
 local DetectorView = require(script.DetectorView)
 local HoldButton = require(script.HoldButton)
+local Meter = require(script.Meter)
 
 local create = Vide.create
 
@@ -74,27 +75,14 @@ local function actions(context: Types.Context): { any }
 			end,
 		}),
 		HoldButton({
-			Name = "Repel",
-			Text = function()
-				local left = dive:GetRepelLeft()
-				return if left > 0 then `{math.ceil(left)} с` else "Отпугнуть"
-			end,
+			Name = "Dig",
+			Text = "Копать",
 			LayoutOrder = 3,
-			Held = function(held: boolean)
-				if held then
-					dive:Repel()
-				end
-			end,
-		}),
-		HoldButton({
-			Name = "Pickup",
-			Text = "Взять",
-			LayoutOrder = 4,
 			Active = function()
-				return dive:CanPickup()
+				return dive:CanDig()
 			end,
 			Held = function(held: boolean)
-				dive:SetPickupHeld(held)
+				dive:SetDigHeld(held)
 			end,
 		}),
 	}
@@ -160,6 +148,41 @@ local Hud: Types.Screen = {
 				cluster("TopRight", Vector2.new(1, 0), UDim2.new(1, -margin, 0, margin), context, {
 					list(Enum.HorizontalAlignment.Right),
 					DetectorView({ Context = context, LayoutOrder = 1 }),
+				}),
+				cluster("Center", Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.6), context, {
+					list(Enum.HorizontalAlignment.Center),
+					Meter({
+						Name = "SharkFight",
+						Text = "Отбивайся! Жми ЛКМ",
+						Fraction = function()
+							local fight = dive:GetFight()
+							return if fight then fight.Progress else 0
+						end,
+						Color = Theme.Colors.Negative,
+						Width = 440,
+						Height = 64,
+						Visible = function()
+							return dive:GetFight() ~= nil
+						end,
+						Activated = function()
+							dive:Tap()
+						end,
+						LayoutOrder = 1,
+					}),
+					Meter({
+						Name = "DigProgress",
+						Text = "Копаю…",
+						Fraction = function()
+							return dive:GetDigProgress()
+						end,
+						Color = Theme.Colors.Accent,
+						Width = 260,
+						Height = 36,
+						Visible = function()
+							return dive:GetDigProgress() > 0
+						end,
+						LayoutOrder = 2,
+					}),
 				}),
 				cluster("BottomCenter", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -margin * 6), context, {
 					list(Enum.HorizontalAlignment.Center),

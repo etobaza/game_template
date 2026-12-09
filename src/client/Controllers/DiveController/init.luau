@@ -8,11 +8,14 @@ local DiveConfig = require(ReplicatedStorage.Config.DiveConfig)
 local Packets = require(ReplicatedStorage.Packets)
 local Vide = require(ReplicatedStorage.Packages.Vide)
 local Progression = require(ReplicatedStorage.Rules.Progression)
+local SharkFight = require(ReplicatedStorage.Rules.SharkFight)
 local Detector = require(script.Detector)
 local Effects = require(script.Effects)
+local Reveal = require(script.Reveal)
 
 type Snapshot = { Air: number, MaxAir: number, Rate: number, At: number }
 type Toast = { Text: string, Id: number }
+type Fight = { Progress: number, Ends: number, Taps: number }
 
 local DiveController = { Name = "DiveController" }
 local controllers: { [string]: any } = {}
@@ -25,15 +28,21 @@ local bag = Vide.source({ Count = 0, Value = 0 })
 local alert = Vide.source(false)
 local toast = Vide.source(nil :: Toast?)
 local reading = Vide.source(nil :: Detector.Reading?)
-local canPickup = Vide.source(false)
-local repelLeft = Vide.source(0)
-local pickupHeld = false
-local pickupBusy = false
-local lastPickup = 0
-local repelReadyAt = 0
+local canDig = Vide.source(false)
+local digProgress = Vide.source(0)
+local fight = Vide.source(nil :: Fight?)
+local digHeld = false
+local digBusy = false
+local digElapsed = 0
+local digSpot: Vector3? = nil
+local lastTap = 0
 local toastId = 0
 local sinceTick = 0
-local actions = { "DivePickup", "DiveRepel" }
+local actions = { "DiveDig", "DiveTap" }
+local diggable = {
+	[Enum.Material.Sand] = true,
+	[Enum.Material.Mud] = true,
+}
 
 local function root(): BasePart?
 	local character = Players.LocalPlayer.Character
@@ -64,18 +73,29 @@ local function treasures(): { Instance }
 	return if folder then folder:GetChildren() else {}
 end
 
-local function nearestTreasure(origin: Vector3, range: number): number?
-	local best, bestDistance = nil, range
-	for _, treasure in treasures() do
-		local uid = treasure:GetAttribute("Uid")
-		if treasure:IsA("PVInstance") and type(uid) == "number" then
-			local distance = (treasure:GetPivot().Position - origin).Magnitude
-			if distance <= bestDistance then
-				best, bestDistance = uid, distance
-			end
+local function terrainHit(origin: Vector3, direction: Vector3): Vector3?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain }
+	local result = workspace:Raycast(origin, direction, params)
+	return if result and diggable[result.Material] then result.Position else nil
+end
+
+local function digTarget(part: BasePart): Vector3?
+	if not controllers.SwimController:IsSwimming() then
+		return nil
+	end
+	local reach = useRange()
+	local camera = workspace.CurrentCamera
+	if camera then
+		local origin = camera.CFrame.Position
+		local length = reach + (origin - part.Position).Magnitude
+		local aimed = terrainHit(origin, camera.CFrame.LookVector * length)
+		if aimed and (aimed - part.Position).Magnitude <= reach then
+			return aimed
 		end
 	end
-	return best
+	return terrainHit(part.Position, Vector3.new(0, -reach, 0))
 end
 
 function DiveController.Toast(_self: any, text: string)
@@ -90,45 +110,63 @@ function DiveController.Toast(_self: any, text: string)
 	end)
 end
 
-local function pickup()
-	local part = root()
-	if pickupBusy or not part or os.clock() - lastPickup < tool().Cooldown then
-		return
-	end
-	local uid = nearestTreasure(part.Position, useRange())
-	if not uid then
-		return
-	end
-	pickupBusy = true
-	lastPickup = os.clock()
+local function finishDig(spot: Vector3)
+	digBusy = true
 	task.spawn(function()
-		local value = Packets.Pickup:Fire(uid)
-		pickupBusy = false
+		local value = Packets.Dig:Fire(spot)
+		digBusy = false
 		if value and value > 0 then
-			DiveController:Toast(`+${value}`)
+			Effects.Play("Reveal")
+			DiveController:Toast(`Нашёл! +${value}`)
+		else
+			DiveController:Toast("Пусто")
 		end
 	end)
 end
 
-function DiveController.Repel(_self: any)
+local function stopDig()
+	digElapsed = 0
+	digSpot = nil
+	Effects.Cloud(nil)
+	Effects.Loop("Dig", false)
+	Effects.Loop("Vacuum", false)
+end
+
+local function updateDig(dt: number)
 	local part = root()
-	if not part or os.clock() < repelReadyAt then
+	local spot = if digHeld and part and not digBusy then digTarget(part) else nil
+	if not spot or not part then
+		if digSpot then
+			stopDig()
+		end
 		return
 	end
-	repelReadyAt = os.clock() + DiveConfig.Repeller.Cooldown
-	Effects.Pulse(part.Position, DiveConfig.Repeller.Range)
-	task.spawn(function()
-		if not Packets.Repel:Fire() then
-			repelReadyAt = 0
-		end
-	end)
+	local current = tool()
+	local vacuum = current.Id == "Vacuum"
+	digSpot = spot
+	digElapsed += dt
+	Effects.Cloud(spot, if vacuum then part.Position else nil)
+	Effects.Loop(if vacuum then "Vacuum" else "Dig", true)
+	if digElapsed >= current.DigTime then
+		stopDig()
+		finishDig(spot)
+	end
 end
 
-function DiveController.SetPickupHeld(_self: any, held: boolean)
-	pickupHeld = held
-	if held then
-		pickup()
+function DiveController.SetDigHeld(_self: any, held: boolean)
+	digHeld = held
+end
+
+function DiveController.Tap(_self: any)
+	local now = os.clock()
+	local current = Vide.untrack(fight)
+	if not current or now - lastTap < 1 / DiveConfig.Shark.TapsPerSecond then
+		return
 	end
+	lastTap = now
+	Effects.Play("Tap")
+	fight({ Progress = current.Progress, Ends = current.Ends, Taps = current.Taps + 1 })
+	Packets.SharkTap:Fire()
 end
 
 local function readDetector(part: BasePart)
@@ -157,7 +195,7 @@ local function tick()
 	local now = workspace:GetServerTimeNow()
 	air(math.clamp(snapshot.Air + snapshot.Rate * (now - snapshot.At), 0, snapshot.MaxAir))
 	maxAir(snapshot.MaxAir)
-	repelLeft(math.max(0, repelReadyAt - os.clock()))
+	digProgress(if digSpot then math.min(digElapsed / tool().DigTime, 1) else 0)
 	local part = root()
 	if not part then
 		return
@@ -165,14 +203,11 @@ local function tick()
 	depth(
 		math.max(0, controllers.WaterController:GetHeight(part.Position.X, part.Position.Z) - part.Position.Y)
 	)
-	canPickup(nearestTreasure(part.Position, useRange()) ~= nil)
+	canDig(digTarget(part) ~= nil)
 	if controllers.SwimController:IsSwimming() then
 		readDetector(part)
 	else
 		reading(nil)
-	end
-	if pickupHeld then
-		pickup()
 	end
 end
 
@@ -183,17 +218,29 @@ local function blackout()
 	end)
 end
 
+local function onFight(state: number, progress: number, ends: number)
+	local current = Vide.untrack(fight)
+	if state == SharkFight.State.Active then
+		fight({ Progress = progress, Ends = ends, Taps = if current then current.Taps else 0 })
+		return
+	end
+	fight(nil)
+	if state == SharkFight.State.Repelled then
+		DiveController:Toast("Акула отступила!")
+	end
+end
+
 local function bind()
-	ContextActionService:BindAction("DivePickup", function(_name: string, state: Enum.UserInputState)
-		DiveController:SetPickupHeld(state == Enum.UserInputState.Begin)
+	ContextActionService:BindAction("DiveDig", function(_name: string, state: Enum.UserInputState)
+		DiveController:SetDigHeld(state == Enum.UserInputState.Begin)
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.KeyCode.F, Enum.KeyCode.ButtonX)
-	ContextActionService:BindAction("DiveRepel", function(_name: string, state: Enum.UserInputState)
+	ContextActionService:BindAction("DiveTap", function(_name: string, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
-			DiveController:Repel()
+			DiveController:Tap()
 		end
 		return Enum.ContextActionResult.Pass
-	end, false, Enum.KeyCode.E, Enum.KeyCode.ButtonY)
+	end, false, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 end
 
 local function listen()
@@ -224,6 +271,7 @@ local function listen()
 			DiveController:Toast("Акула! Минус воздух и часть добычи")
 		end)
 	)
+	table.insert(connections, Packets.SharkFight.OnClientEvent:Connect(onFight))
 	table.insert(connections, Packets.SharkAlert.OnClientEvent:Connect(alert))
 	table.insert(connections, Packets.Blackout.OnClientEvent:Connect(blackout))
 end
@@ -235,9 +283,16 @@ end
 function DiveController.Start(_self: any)
 	listen()
 	bind()
+	task.spawn(function()
+		local connection = Reveal.Start()
+		if connection then
+			table.insert(connections, connection)
+		end
+	end)
 	table.insert(
 		connections,
 		RunService.Heartbeat:Connect(function(dt: number)
+			updateDig(dt)
 			sinceTick += dt
 			if sinceTick >= 0.1 then
 				sinceTick = 0
@@ -276,12 +331,20 @@ function DiveController.GetReading(_self: any): Detector.Reading?
 	return reading()
 end
 
-function DiveController.CanPickup(_self: any): boolean
-	return canPickup()
+function DiveController.CanDig(_self: any): boolean
+	return canDig()
 end
 
-function DiveController.GetRepelLeft(_self: any): number
-	return repelLeft()
+function DiveController.GetDigProgress(_self: any): number
+	return digProgress()
+end
+
+function DiveController.GetDigSpot(_self: any): Vector3?
+	return digSpot
+end
+
+function DiveController.GetFight(_self: any): Fight?
+	return fight()
 end
 
 function DiveController.Destroy(_self: any)
@@ -292,6 +355,7 @@ function DiveController.Destroy(_self: any)
 		connection:Disconnect()
 	end
 	table.clear(connections)
+	Effects.Destroy()
 end
 
 return DiveController

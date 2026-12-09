@@ -2,6 +2,7 @@
 -- It is not intended for manual editing.
 local Models = {
 	Detectors = "rbxassetid://105519427585179",
+	Seabed = "rbxassetid://129155974266305",
 	Shark = "rbxassetid://138907290258925",
 	Speedboat = "rbxassetid://130297330262979",
 	Toilet = "rbxassetid://92025166698186",

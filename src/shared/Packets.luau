@@ -5,8 +5,9 @@ local Packet = require(ReplicatedStorage.Packages.Packet)
 
 local Packets = {
 	Ping = Packet("Ping"):Response(Packet.NumberF64),
-	Pickup = Packet("Pickup", Packet.NumberU32):Response(Packet.NumberU32),
-	Repel = Packet("Repel"):Response(Packet.Boolean8),
+	Dig = Packet("Dig", Packet.Vector3F32):Response(Packet.NumberU32),
+	SharkTap = Packet("SharkTap"),
+	SharkFight = Packet("SharkFight", Packet.NumberU8, Packet.NumberF32, Packet.NumberF64),
 	DiveState = Packet("DiveState", Packet.NumberF32, Packet.NumberF32, Packet.NumberF32, Packet.NumberF64),
 	Bag = Packet("Bag", Packet.NumberU16, Packet.NumberU32),
 	Secured = Packet("Secured", Packet.NumberU16, Packet.NumberU32),

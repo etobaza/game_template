@@ -19,4 +19,6 @@ return table.freeze({
 	BlipSize = 0.045,
 	BlipColor = Color3.fromRGB(190, 255, 160),
 	ScreenInset = 0.88,
+	DigSpeed = 9,
+	DigScoop = 0.9,
 })

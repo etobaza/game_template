@@ -9,19 +9,54 @@ local Progression = require(ReplicatedStorage.Rules.Progression)
 
 export type Spot = {
 	Position: Vector3,
-	Normal: Vector3,
 	Depth: number,
 	Zone: string,
 }
 
 local Placement = {}
 
-function Placement.Find(params: RaycastParams, random: Random): Spot?
+local diggable = {
+	[Enum.Material.Sand] = true,
+	[Enum.Material.Mud] = true,
+}
+local propClearance = 6
+
+local function terrainParams(): RaycastParams
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain }
+	return params
+end
+
+local function blocked(position: Vector3): boolean
+	local map = workspace:FindFirstChild("Map")
+	local props = map and map:FindFirstChild("Props")
+	if not props then
+		return false
+	end
+	local overlap = OverlapParams.new()
+	overlap.FilterType = Enum.RaycastFilterType.Include
+	overlap.FilterDescendantsInstances = { props }
+	for _, part in workspace:GetPartBoundsInRadius(position, propClearance, overlap) do
+		if part.CanCollide then
+			return true
+		end
+	end
+	return false
+end
+
+function Placement.SandBelow(position: Vector3, reach: number): Vector3?
+	local result =
+		workspace:Raycast(position + Vector3.new(0, reach, 0), Vector3.new(0, -reach * 2, 0), terrainParams())
+	return if result and diggable[result.Material] then result.Position else nil
+end
+
+function Placement.Find(random: Random): Spot?
 	local radius = DiveConfig.MapRadius * 0.95 * math.sqrt(random:NextNumber())
 	local angle = random:NextNumber() * 2 * math.pi
 	local origin = Vector3.new(math.cos(angle) * radius, WaterConfig.SurfaceY - 1, math.sin(angle) * radius)
-	local result = workspace:Raycast(origin, Vector3.new(0, -2000, 0), params)
-	if not result then
+	local result = workspace:Raycast(origin, Vector3.new(0, -2000, 0), terrainParams())
+	if not result or not diggable[result.Material] or blocked(result.Position) then
 		return nil
 	end
 	local depth = WaterConfig.SurfaceY - result.Position.Y
@@ -29,11 +64,24 @@ function Placement.Find(params: RaycastParams, random: Random): Spot?
 		return nil
 	end
 	return {
-		Position = result.Position,
-		Normal = result.Normal,
+		Position = result.Position - result.Normal * DiveConfig.Dig.BuryDepth,
 		Depth = depth,
 		Zone = Progression.ZoneFor(DiveConfig.Zones, depth).Id,
 	}
+end
+
+function Placement.Marker(position: Vector3): Part
+	local marker = Instance.new("Part")
+	marker.Name = "Buried"
+	marker.Size = Vector3.one
+	marker.Transparency = 1
+	marker.Anchored = true
+	marker.CanCollide = false
+	marker.CanQuery = false
+	marker.CanTouch = false
+	marker.CastShadow = false
+	marker.Position = position
+	return marker
 end
 
 local function fallback(item: LootConfig.Item): BasePart
@@ -74,23 +122,12 @@ local function settle(instance: Instance, item: LootConfig.Item)
 	end
 end
 
-function Placement.Build(itemId: string, spot: Spot, random: Random): PVInstance
+function Placement.Build(itemId: string, position: Vector3, random: Random): PVInstance
 	local item = LootConfig.Items[itemId]
 	local instance: PVInstance = prefab(itemId) or fallback(item)
 	settle(instance, item)
-	local size = if instance:IsA("BasePart")
-		then instance.Size
-		elseif instance:IsA("Model") then instance:GetExtentsSize()
-		else Vector3.new(item.Size[1], item.Size[2], item.Size[3])
-	local sink = spot.Normal * size.Y * LootConfig.Spawn.BuryFraction
-	local up = spot.Normal
-	local look = up:Cross(Vector3.xAxis)
-	if look.Magnitude < 0.1 then
-		look = up:Cross(Vector3.zAxis)
-	end
-	local base = CFrame.lookAt(spot.Position, spot.Position + look.Unit, up)
 	local tilt = CFrame.Angles(random:NextNumber(-0.4, 0.4), random:NextNumber(0, 2 * math.pi), 0)
-	instance:PivotTo((base * tilt) + up * size.Y * 0.5 - sink)
+	instance:PivotTo(CFrame.new(position) * tilt)
 	instance.Name = itemId
 	return instance
 end

@@ -76,9 +76,13 @@ local function step(dt: number)
 	local view = camera.CFrame
 	local sway = math.sin(now * ViewmodelConfig.StrokeSpeed) * ViewmodelConfig.StrokeSway * moving(character)
 	local grip = view * (ViewmodelConfig.RightAim.Unit * ViewmodelConfig.ArmReach)
+	local spot = controllers.DiveController:GetDigSpot()
 	for _, arm in arms do
 		if arm.Side == "Right" then
 			grip = Arms.Pose(arm, view * ViewmodelConfig.RightAim)
+		elseif spot then
+			local scoop = math.sin(now * ViewmodelConfig.DigSpeed) * ViewmodelConfig.DigScoop
+			Arms.Pose(arm, spot + view.RightVector * scoop + Vector3.new(0, math.abs(scoop) * 0.5, 0))
 		else
 			Arms.Pose(arm, view * (ViewmodelConfig.LeftAim + Vector3.new(0, sway, 0)))
 		end

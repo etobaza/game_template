@@ -5,6 +5,12 @@
       "assets/models/Detectors.fbx": "796dd62aa90e91e22bf7c1b28be92211c8b488c5a6865b7c67f42a6d506d301a"
     }
   },
+  "Seabed": {
+    "blend": "8e68fc626e97bdde5c5b2f5e89305232b2f9b5e547a2977d0ddf78fc01a9e9be",
+    "exports": {
+      "assets/models/Seabed.fbx": "1180491de57502a799080ca789f8a59b9e9f2e8a2e935e67fe3201e15caccb33"
+    }
+  },
   "Shark": {
     "blend": "0ff2cc1b13ade5a2eae2916e73e2abd106823fe66ed53736c54ca4b4d5cf8e21",
     "exports": {

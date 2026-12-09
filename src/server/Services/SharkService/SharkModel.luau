@@ -1,12 +1,15 @@
 --!strict
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local Sounds = require(ReplicatedStorage.Assets.Sounds)
 
 export type Rig = {
 	Model: Model,
 	Root: BasePart,
 	Move: AlignPosition,
 	Turn: AlignOrientation,
+	Sounds: { [string]: Sound },
 }
 
 local SharkModel = {}
@@ -118,7 +121,19 @@ function SharkModel.Create(cframe: CFrame, parent: Instance): Rig
 	lift.Force = Vector3.new(0, root.AssemblyMass * workspace.Gravity, 0)
 	lift.Parent = root
 	root:SetNetworkOwner(nil)
-	return { Model = model, Root = root, Move = move, Turn = turn }
+	local sounds = {}
+	for name, id in Sounds.Shark :: { [string]: string } do
+		local sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = id
+		sound.Looped = name == "Circle"
+		sound.Volume = if name == "Circle" then 0.9 else 1.2
+		sound.RollOffMinDistance = 12
+		sound.RollOffMaxDistance = 140
+		sound.Parent = root
+		sounds[name] = sound
+	end
+	return { Model = model, Root = root, Move = move, Turn = turn, Sounds = sounds }
 end
 
 return SharkModel
