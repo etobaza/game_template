@@ -26,6 +26,10 @@ local blockedUntil = 0
 local climb: { Path: Climb.Path, Elapsed: number }? = nil
 local ladder: { Part: BasePart, Height: number }? = nil
 local sinceShown = 0
+local onFloor = false
+local floorParams = RaycastParams.new()
+floorParams.FilterType = Enum.RaycastFilterType.Exclude
+floorParams.RespectCanCollide = true
 
 local function sprintKey(): boolean
 	return UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
@@ -99,6 +103,13 @@ local function targetVelocity(current: Rig.Rig, dt: number, surface: number): Ve
 	if position.Y > ceiling - 0.5 and target.Y >= 0 then
 		target = Vector3.new(target.X, (ceiling - position.Y) * 4, target.Z)
 	end
+	local hover = current.Humanoid.HipHeight + current.Root.Size.Y / 2 + config.FloorClearance
+	floorParams.FilterDescendantsInstances = { current.Character }
+	local floor = workspace:Raycast(position, Vector3.new(0, -(hover + 2), 0), floorParams)
+	onFloor = floor ~= nil and position.Y < floor.Position.Y + hover + 0.5 and target.Y <= 0
+	if floor and position.Y < floor.Position.Y + hover and target.Y <= 0 then
+		target = Vector3.new(target.X, (floor.Position.Y + hover - position.Y) * 4, target.Z)
+	end
 	local flat = Vector3.new(position.X, 0, position.Z)
 	if flat.Magnitude > DiveConfig.MapRadius and target:Dot(flat) > 0 then
 		target -= flat.Unit * target:Dot(flat.Unit)
@@ -119,7 +130,9 @@ local function face(current: Rig.Rig)
 	if flat.Magnitude < 0.01 then
 		return
 	end
-	local pitch = math.clamp(math.atan2(velocity.Y, math.max(flat.Magnitude, 1)), -0.6, 0.6)
+	local pitch = if onFloor
+		then 0
+		else math.clamp(math.atan2(velocity.Y, math.max(flat.Magnitude, 1)), -0.6, 0.6)
 	current.Turn.CFrame = CFrame.lookAt(Vector3.zero, flat.Unit) * CFrame.Angles(pitch * 0.5, 0, 0)
 end
 

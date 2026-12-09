@@ -20,6 +20,7 @@
 
 - Water exists only on clients; the server measures depth against `WaterConfig.SurfaceY` without waves.
 - Waves are driven by server time, so every client sees the same surface.
+- While swimming, every character part but the root is in the `Swim.LimbGroup` collision group (registered by `DiveService`, collides with nothing), and the swimmer hovers `FloorClearance` above any floor with no pitch, so the seabed never tilts the body.
 - Swim input reads `Humanoid.MoveDirection` and tilts it by the camera pitch. In first person the swimmer faces the camera yaw, so the viewmodel arms stay in view.
 - Jumping at the surface climbs any ledge found ahead (`Climb.luau`: rays within `LedgeReach`, up to `MaxClimb`) by moving the root along a scripted path over `ClimbTime`; with no ledge it is a plain `ExitBoost` jump. Swimming resumes as soon as a falling character is `EnterDepth` under water, and the Humanoid is held in the Physics state while swimming, so it never lands on the seabed and walks. This place has no `PlayerModule` in `PlayerScripts`, so never read `GetControls()`.
 - Only bone `Transform`s animate: height plus tilt from the wave slope. Each wave fades out on bones spaced wider than `Length / FullDetail`, and every wave fades between `FadeStart` and `FadeEnd`, so the mesh edge stays flat.

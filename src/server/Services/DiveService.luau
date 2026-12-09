@@ -1,5 +1,6 @@
 --!strict
 
+local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -172,6 +173,12 @@ end
 
 function DiveService.Init(_self: any, registry: { [string]: any })
 	services = registry
+	local group = DiveConfig.Swim.LimbGroup
+	if not PhysicsService:IsCollisionGroupRegistered(group) then
+		PhysicsService:RegisterCollisionGroup(group)
+	end
+	PhysicsService:CollisionGroupSetCollidable(group, "Default", false)
+	PhysicsService:CollisionGroupSetCollidable(group, group, false)
 end
 
 function DiveService.Start(_self: any)

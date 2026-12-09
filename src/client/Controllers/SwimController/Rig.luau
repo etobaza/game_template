@@ -1,5 +1,8 @@
 --!strict
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DiveConfig = require(ReplicatedStorage.Config.DiveConfig)
+
 export type Rig = {
 	Character: Model,
 	Humanoid: Humanoid,
@@ -11,9 +14,12 @@ export type Rig = {
 	Swim: AnimationTrack?,
 	Idle: AnimationTrack?,
 	Climb: AnimationTrack?,
+	Collisions: { [BasePart]: string },
 }
 
 local Rig = {}
+
+local limbGroup = DiveConfig.Swim.LimbGroup
 
 local function track(animator: Animator?, character: Model, folder: string): AnimationTrack?
 	local animate = character:FindFirstChild("Animate")
@@ -65,12 +71,28 @@ function Rig.new(character: Model): Rig?
 		Swim = track(animator, character, "swim"),
 		Idle = track(animator, character, "swimidle"),
 		Climb = track(animator, character, "climb"),
+		Collisions = {},
 	}
 end
 
 function Rig.SetActive(rig: Rig, active: boolean)
 	rig.Velocity.Enabled = active
 	rig.Turn.Enabled = active
+	if active then
+		for _, part in rig.Character:GetDescendants() do
+			if part:IsA("BasePart") and part ~= rig.Root and not rig.Collisions[part] then
+				rig.Collisions[part] = part.CollisionGroup
+				part.CollisionGroup = limbGroup
+			end
+		end
+	else
+		for part, group in rig.Collisions do
+			if part.Parent then
+				part.CollisionGroup = group
+			end
+		end
+		table.clear(rig.Collisions)
+	end
 	if active then
 		local animator = rig.Animator
 		if animator then

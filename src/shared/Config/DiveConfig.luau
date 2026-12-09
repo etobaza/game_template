@@ -46,6 +46,8 @@ return deepFreeze({
 		LadderLift = 0.5,
 		LadderStep = 1.8,
 		PushSpeed = 45,
+		FloorClearance = 0.4,
+		LimbGroup = "SwimLimbs",
 	},
 	UseRangePerLevel = 1.5,
 	UseRangeTolerance = 4,
